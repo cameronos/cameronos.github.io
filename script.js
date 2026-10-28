@@ -71,10 +71,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const easterEggImage = document.getElementById('easterEggImage');
     const easterEggAudio = document.getElementById('easterEggAudio');
 
-    // Randomly pick sunlogo or asmlogo for the footer image
-    const options = ['img/sunlogo.png', 'img/asmlogo.png'];
-    easterEggImage.src = options[Math.floor(Math.random() * options.length)];
-
     // Variable to track whether the audio is playing or paused
     let isAudioPlaying = false;
 
