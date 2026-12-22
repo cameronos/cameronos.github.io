@@ -1,69 +1,130 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fullscreen Video</title>
+
 <style>
-  html, body {
+html, body {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
     background: #000;
-  }
-  video {
+}
+
+video {
     position: fixed;
     inset: 0;
-    display: block;
     width: 100vw;
     height: 100vh;
     width: 100dvw;
     height: 100dvh;
     object-fit: contain;
     object-position: center;
+    background: #000;
     border: 0;
     outline: 0;
-    background: #000;
-  }
+}
+
+#error {
+    position: fixed;
+    bottom: 15px;
+    left: 15px;
+    color: white;
+    background: #900;
+    padding: 10px;
+    font: 14px monospace;
+    display: none;
+    z-index: 10;
+}
 </style>
 </head>
+
 <body>
-<video id="screenVideo" autoplay muted playsinline preload="auto"></video>
+
+<video id="screenVideo"
+       autoplay
+       muted
+       playsinline
+       preload="auto"></video>
+
+<div id="error"></div>
+
 <script>
 (() => {
-  const video = document.getElementById('screenVideo');
-  const id = new URLSearchParams(location.search).get('v');
+    const video = document.getElementById('screenVideo');
+    const error = document.getElementById('error');
 
-  const videos = {
-    '1': 'file/1.mp4',
-    '2': 'file/2.mp4',
-    '3': 'file/3.mp4',
-    '4': 'file/4.mp4',
-    '5': 'file/5.mp4',
-    '6': 'https://palomagov.org/cdn/6.mp4',
-    '7': 'file/7.mp4',
-    '8': 'file/8.mp4'
-  };
+    const id = new URLSearchParams(location.search).get('v') || '1';
 
-  video.muted = true;
-  video.src = videos[id] || videos['1'];
+    const videos = {
+        '1': 'file/1.mp4',
+        '2': 'file/2.mp4',
+        '3': 'file/3.mp4',
+        '4': 'file/4.mp4',
+        '5': 'file/5.mp4',
+        '6': 'file/6.mp4',
+        '7': 'file/7.mp4',
+        '8': 'https://files.catbox.moe/p6pjps.mp4'
+    };
 
-  const start = () => {
-    if (!video.ended) {
-      video.play().catch(() => {});
+    const source = videos[id] || videos['1'];
+
+    video.muted = true;
+    video.controls = false;
+    video.src = source;
+
+    function start() {
+        if (video.error) return;
+
+        video.play().catch(err => {
+            console.error('Playback failed:', err);
+            error.style.display = 'block';
+            error.textContent = 'Playback error: ' + err.message;
+        });
     }
-  };
 
-  video.addEventListener('canplay', start);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) start();
-  });
-  window.addEventListener('pageshow', start);
+    video.addEventListener('loadedmetadata', () => {
+        console.log('Video loaded:', video.duration);
+    });
 
-  start();
+    video.addEventListener('canplay', start);
+
+    video.addEventListener('playing', () => {
+        error.style.display = 'none';
+    });
+
+    video.addEventListener('error', () => {
+        const e = video.error;
+
+        const messages = {
+            1: 'Loading aborted',
+            2: 'Network error',
+            3: 'Video decoding failed',
+            4: 'Unsupported video source'
+        };
+
+        const message = messages[e?.code] || 'Unknown video error';
+
+        console.error(message, e);
+
+        error.style.display = 'block';
+        error.textContent = message + ': ' + source;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) start();
+    });
+
+    window.addEventListener('pageshow', start);
+
+    video.load();
 })();
 </script>
+
 </body>
 </html>
